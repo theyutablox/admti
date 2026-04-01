@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Chamados • Suporte T.I</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    .bg{position:fixed; inset:0; z-index:-2; overflow:hidden; background:#000;}
+    .bg video{width:100%; height:100%; object-fit:cover; filter:contrast(1.05) brightness(.42); transform:scale(1.03);}
+    .bg::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.90));}
+    .topActions{display:flex;gap:10px;flex-wrap:wrap}
+    .topActions a{display:inline-block}
+    .topActions button{width:auto;padding:10px 14px;border-radius:12px}
+  </style>
+</head>
+<body>
+  <div class="bg">
+    <video autoplay muted loop playsinline preload="auto">
+      <source src="/assets/fundoadmti.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h2 style="margin:0" id="pageTitle">Chamados ativos</h2>
+        <div class="small" id="pageSub">Iniciar = começa atendimento • Finalizar = encerra chamado</div>
+      </div>
+      <div class="topActions">
+        <a href="/admin.html"><button class="secondary" type="button">Voltar para o painel</button></a>
+        <button id="toggleHistory" class="danger" type="button">Ver histórico</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label>Filtro: Tipo</label>
+          <select id="filterType">
+            <option value="ALL">Todos</option>
+            <option value="PROFESSOR">Professor</option>
+            <option value="SECRETARIA">Secretaria</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Busca</label>
+          <input id="search" placeholder="Nome, sala/local, assunto, técnico..." />
+        </div>
+      </div>
+    </div>
+
+    <div id="viewActive" class="card" style="margin-top:14px">
+      <h3>Fila de chamados</h3>
+      <hr/>
+      <div class="table-wrap">
+        <table class="table" id="activeTbl">
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Tipo</th>
+              <th>Solicitante</th>
+              <th>Local/Sala</th>
+              <th>Assunto</th>
+              <th>Técnico</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="viewHistory" class="card" style="margin-top:14px; display:none">
+      <div class="row" style="align-items:end">
+        <div class="col">
+          <h3 style="margin:0">Histórico (encerrados)</h3>
+          <div class="small">Limpa apenas chamados encerrados.</div>
+        </div>
+        <div class="col right">
+          <button id="btnClearHistory" class="danger" type="button">Limpar histórico</button>
+        </div>
+      </div>
+      <hr/>
+      <div class="table-wrap">
+        <table class="table" id="closedTbl">
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Tipo</th>
+              <th>Solicitante</th>
+              <th>Local/Sala</th>
+              <th>Assunto</th>
+              <th>Técnico</th>
+              <th>Status</th>
+              <th>Finalizado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/chamados.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Suporte T.I • Painel</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    .bg{position:fixed; inset:0; z-index:-2; overflow:hidden; background:#000;}
+    .bg video{width:100%; height:100%; object-fit:cover; filter:contrast(1.05) brightness(.42); transform:scale(1.03);}
+    .bg::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.62), rgba(0,0,0,.90));}
+
+    .techList{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+    .techItem{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:10px 12px;border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+    }
+    .techName{font-weight:800;color:rgba(255,255,255,.92)}
+    .miniDanger{
+      width:auto !important;
+      padding:8px 12px !important;
+      border-radius:12px !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg">
+    <video autoplay muted loop playsinline preload="auto">
+      <source src="/assets/fundoadmti.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h2 style="margin:0">Painel do Suporte T.I</h2>
+        <div class="small">Dashboard • Técnicos • Senhas • Estatísticas</div>
+      </div>
+      <div class="right">
+        <a href="/index.html">Voltar</a>
+      </div>
+    </div>
+
+    <div id="loginCard" class="card" style="max-width:520px;margin:0 auto;">
+      <h3>Login do T.I</h3>
+      <div class="small">Usuário padrão: <b>ADMTI</b></div>
+      <label>Usuário</label>
+      <input value="ADMTI" disabled />
+      <label>Senha</label>
+      <input id="pass" type="password" placeholder="Digite sua senha..." />
+      <div class="row" style="margin-top:12px">
+        <div class="col"><button id="btnLoginAdm">Entrar</button></div>
+        <div class="col"><div id="msg" class="small"></div></div>
+      </div>
+    </div>
+
+    <div id="panel" style="display:none">
+      <div class="row">
+        <div class="col" style="min-width:360px">
+          <div class="card">
+            <h3>Alertas</h3>
+            <div class="small">Som forte + toast + popup Windows (se permitido).</div>
+            <div class="right" style="margin-top:12px; flex-wrap:wrap;">
+              <button id="testAlarm" class="secondary" style="width:auto">Testar</button>
+              <button id="mute" class="danger" style="width:auto">Silenciar</button>
+</div>
+          </div>
+
+          <div class="card" style="margin-top:14px">
+            <h3>Dashboard</h3>
+            <div class="kpis" style="margin-top:10px">
+              <div class="kpi"><div class="n" id="kpiAtivos">0</div><div class="t">Chamados ativos</div></div>
+              <div class="kpi"><div class="n" id="kpiEncerrados">0</div><div class="t">Encerrados</div></div>
+              <div class="kpi"><div class="n" id="kpiProf">0</div><div class="t">Total Professores</div></div>
+              <div class="kpi"><div class="n" id="kpiSec">0</div><div class="t">Total Secretaria</div></div>
+            </div>
+
+            <div style="margin-top:12px">
+              <a href="/chamados.html"><button class="danger">Ver chamados</button></a>
+              <div class="small" style="margin-top:10px">A fila completa e o histórico ficam nessa tela.</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px">
+            <h3>Gráfico de chamados (total)</h3>
+            <canvas id="chart" height="140"></canvas>
+            <div class="small" style="margin-top:8px">Professor (azul) / Secretaria (vermelho)</div>
+          </div>
+        </div>
+
+        <div class="col" style="min-width:520px">
+          <div class="card">
+            <div class="pills">
+              <div class="pill active" data-tab="tecnicos">Técnicos</div>
+              <div class="pill" data-tab="senhas">Senhas</div>
+              <div class="pill" data-tab="dashtech">Por técnico</div>
+            </div>
+          </div>
+
+          <div id="tab-tecnicos" class="card" style="margin-top:14px">
+            <h3>Técnicos</h3>
+            <label>Novo técnico</label>
+            <input id="newTech" placeholder="Ex: João - TI"/>
+            <button id="addTech" class="secondary" style="margin-top:10px">Adicionar</button>
+            <div id="techMsg" class="small" style="margin-top:10px"></div>
+
+            <hr/>
+            <div class="small">Lista de técnicos</div>
+            <div id="techList" class="techList"></div>
+
+            <div class="small" style="margin-top:10px">
+              Obs: não remove técnico que já foi usado em chamados (para preservar histórico).
+            </div>
+          </div>
+
+          <div id="tab-senhas" class="card" style="margin-top:14px; display:none">
+            <h3>Senhas (alteráveis)</h3>
+            <label>Senha Professor</label>
+            <input id="passProf" />
+            <label>Senha Secretaria</label>
+            <input id="passSec" />
+            <label>Senha ADM</label>
+            <input id="passAdm" />
+            <button id="savePass" style="margin-top:10px">Salvar senhas</button>
+            <div id="passMsg" class="small" style="margin-top:10px"></div>
+            <hr/>
+            <div class="small"><b>Senha raiz para limpar histórico</b> é fixa (Thiago1998).</div>
+          </div>
+
+          <div id="tab-dashtech" class="card" style="margin-top:14px; display:none">
+            <h3>Dashboard por técnico</h3>
+            <div class="small">Total, ativos e encerrados por técnico.</div>
+            <hr/>
+            <div class="table-wrap">
+              <table class="table" id="techDashTbl">
+                <thead>
+                  <tr><th>Técnico</th><th>Ativos</th><th>Encerrados</th><th>Total</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>
